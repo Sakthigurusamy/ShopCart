@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout – ShopKart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="site-header" class="header"></header>
+  <main class="container">
+    <form id="checkout-form" class="cart-layout" novalidate>
+      <section>
+        <div class="card" style="margin-bottom:1rem">
+          <h2>1. Delivery address</h2>
+          <p class="muted" style="margin-top:0">Dummy data is fine — nothing is shipped.</p>
+          <div class="grid-2">
+            <div class="field"><label for="fullName">Full name</label><input id="fullName" name="fullName" required></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" inputmode="tel" placeholder="9876543210"></div>
+          </div>
+          <div class="field"><label for="line1">Address (house no, street, area)</label><input id="line1" name="line1" required></div>
+          <div class="grid-2">
+            <div class="field"><label for="city">City</label><input id="city" name="city" required></div>
+            <div class="field"><label for="pincode">Pincode</label><input id="pincode" name="pincode" inputmode="numeric" required></div>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="fill-demo">Fill with demo address</button>
+        </div>
+        <div class="card">
+          <h2>2. Payment</h2>
+          <p class="muted" style="margin-top:0">Test mode — no real payment is taken.</p>
+          <label class="pay-option"><input type="radio" name="paymentMethod" value="UPI" checked> 📲 UPI</label>
+          <label class="pay-option"><input type="radio" name="paymentMethod" value="Card"> 💳 Credit / Debit Card</label>
+          <label class="pay-option"><input type="radio" name="paymentMethod" value="Cash on Delivery"> 💵 Cash on Delivery</label>
+        </div>
+      </section>
+      <aside class="card summary">
+        <h3>Order summary</h3>
+        <div id="summary-lines"></div>
+        <div class="line"><span>Delivery charges</span><span class="free">FREE</span></div>
+        <div class="line total"><span>Total payable</span><span id="total">—</span></div>
+        <div class="form-error" id="error" role="alert"></div>
+        <button class="btn btn-accent btn-block" type="submit" id="place-btn">Confirm Order</button>
+      </aside>
+    </form>
+  </main>
+  <script src="/js/api.js"></script>
+  <script src="/js/checkout.js"></script>
+</body>
+</html>

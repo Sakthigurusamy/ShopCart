@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard – ShopKart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header admin-header">
+    <div class="header-inner">
+      <a class="logo" href="/admin/">Shop<span>Kart</span></a>
+      <span style="font-weight:600;opacity:.85">Admin Panel</span>
+      <nav class="nav">
+        <span id="admin-name"></span>
+        <a href="/" target="_blank" rel="noopener">View store ↗</a>
+        <button class="linklike" id="logout-btn">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="dashboard" role="tab">📊 Sales Dashboard</button>
+      <button data-tab="products" role="tab">📦 Products</button>
+      <button data-tab="orders" role="tab">🧾 Orders</button>
+    </div>
+
+    <!-- Dashboard -->
+    <section id="tab-dashboard">
+      <div class="kpis">
+        <div class="card kpi"><div class="label">Total revenue</div><div class="value" id="kpi-revenue">—</div></div>
+        <div class="card kpi"><div class="label">Orders</div><div class="value" id="kpi-orders">—</div></div>
+        <div class="card kpi"><div class="label">Items sold</div><div class="value" id="kpi-items">—</div></div>
+        <div class="card kpi"><div class="label">Customers</div><div class="value" id="kpi-customers">—</div></div>
+      </div>
+      <div class="row" style="align-items:stretch">
+        <div class="card" style="flex:2;min-width:300px">
+          <h3>Revenue — last 14 days</h3>
+          <div class="chart" id="chart"></div>
+        </div>
+        <div class="card" style="flex:1;min-width:280px">
+          <h3>Top-selling products</h3>
+          <div id="top-products"></div>
+        </div>
+      </div>
+      <p class="muted" style="font-size:.82rem">Revenue excludes cancelled orders (<span id="kpi-cancelled">0</span> cancelled).</p>
+    </section>
+
+    <!-- Products -->
+    <section id="tab-products" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2 style="margin:0">Products</h2>
+          <div class="row" style="align-items:center">
+            <input type="search" id="product-filter" placeholder="Filter products…" style="width:220px" aria-label="Filter products">
+            <button class="btn" id="add-product-btn">+ Add product</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Stock</th><th class="num">Sold</th><th></th></tr></thead>
+            <tbody id="product-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orders -->
+    <section id="tab-orders" class="hidden">
+      <div class="card">
+        <div class="section-head">
+          <h2 style="margin:0">All orders</h2>
+          <select id="order-filter" style="width:auto" aria-label="Filter by status"><option value="">All statuses</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th class="num">Total</th><th>Status</th></tr></thead>
+            <tbody id="order-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Product modal -->
+  <div class="modal-backdrop hidden" id="modal">
+    <form class="modal" id="product-form" novalidate>
+      <h2 id="modal-title">Add product</h2>
+      <input type="hidden" name="productId">
+      <div class="field"><label for="p-name">Name</label><input id="p-name" name="name" required></div>
+      <div class="field"><label for="p-desc">Description</label><textarea id="p-desc" name="description" rows="2"></textarea></div>
+      <div class="grid-2">
+        <div class="field"><label for="p-cat">Category</label><input id="p-cat" name="category" list="cat-list" required>
+          <datalist id="cat-list"></datalist></div>
+        <div class="field"><label for="p-price">Price (₹)</label><input id="p-price" name="price" type="number" min="0" step="0.01" required></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="p-stock">Stock</label><input id="p-stock" name="stock" type="number" min="0" step="1" required></div>
+        <div class="field"><label for="p-img">Image URL <span class="muted">(optional)</span></label><input id="p-img" name="image_url" type="url" placeholder="https://…"></div>
+      </div>
+      <div class="form-error" id="product-error" role="alert"></div>
+      <div class="row" style="justify-content:flex-end">
+        <button type="button" class="btn btn-outline" id="cancel-modal">Cancel</button>
+        <button type="submit" class="btn">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

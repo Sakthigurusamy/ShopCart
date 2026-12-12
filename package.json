@@ -1,0 +1,17 @@
+{
+  "name": "shopkart",
+  "version": "1.0.0",
+  "description": "Sample shopping cart (Amazon/Flipkart-style demo) with customer and admin logins",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1"
+  }
+}

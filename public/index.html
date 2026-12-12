@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShopKart – Online Shopping</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="site-header" class="header"></header>
+
+  <main class="container">
+    <div class="banner">
+      <h1>Big Savings Days 🎉</h1>
+      <p>Demo store — register with any dummy email, add to cart and place a test order.</p>
+    </div>
+
+    <div class="shop-layout">
+      <aside class="card filters">
+        <h3>Categories</h3>
+        <ul id="categories"></ul>
+      </aside>
+      <section>
+        <div class="section-head">
+          <h2 id="results-title" style="margin:0;font-size:1.15rem">All products</h2>
+          <select id="sort" style="width:auto" aria-label="Sort products">
+            <option value="new">Newest first</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
+        </div>
+        <div id="products" class="grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/index.js"></script>
+</body>
+</html>

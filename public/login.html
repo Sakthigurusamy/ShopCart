@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login – ShopKart</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header id="site-header" class="header"></header>
+  <div class="auth-wrap">
+    <div class="auth-side">
+      <h2>Login</h2>
+      <p>Get access to your Orders, Cart and Recommendations.</p>
+    </div>
+    <form class="auth-form" id="login-form" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="form-error" id="error" role="alert"></div>
+      <button class="btn btn-accent btn-block" type="submit">Login</button>
+      <p class="muted" style="text-align:center;margin-top:1.2rem">
+        New to ShopKart? <a href="/register.html" id="register-link">Create an account</a>
+      </p>
+      <p class="muted" style="text-align:center;font-size:.85rem">Store admin? <a href="/admin/login.html">Admin login</a></p>
+    </form>
+  </div>
+  <script src="/js/api.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>
