@@ -1,59 +1,39 @@
-// express-session store that keeps sessions in the SQLite database,
-// so logins survive server restarts and redeploys.
+// express-session store that keeps sessions in the database,
+// so logins survive restarts, redeploys and serverless cold starts.
 const session = require('express-session');
 const { db } = require('./db');
 
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
-class SqliteStore extends session.Store {
-  constructor() {
-    super();
-    this.getStmt = db.prepare('SELECT sess FROM sessions WHERE sid = ? AND expires > ?');
-    this.setStmt = db.prepare(`INSERT INTO sessions (sid, sess, expires) VALUES (?, ?, ?)
-      ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expires = excluded.expires`);
-    this.touchStmt = db.prepare('UPDATE sessions SET expires = ? WHERE sid = ?');
-    this.destroyStmt = db.prepare('DELETE FROM sessions WHERE sid = ?');
-    this.pruneStmt = db.prepare('DELETE FROM sessions WHERE expires <= ?');
-    this.prune();
-    setInterval(() => this.prune(), 60 * 60 * 1000).unref(); // hourly cleanup
-  }
+function expiry(sess) {
+  const exp = sess && sess.cookie && sess.cookie.expires;
+  return exp ? new Date(exp).getTime() : Date.now() + ONE_DAY;
+}
 
-  expiry(sess) {
-    const exp = sess && sess.cookie && sess.cookie.expires;
-    return exp ? new Date(exp).getTime() : Date.now() + ONE_DAY;
-  }
-
+class DbSessionStore extends session.Store {
   get(sid, cb) {
-    try {
-      const row = this.getStmt.get(sid, Date.now());
-      cb(null, row ? JSON.parse(row.sess) : null);
-    } catch (err) { cb(err); }
+    db.get('SELECT sess FROM sessions WHERE sid = ? AND expires > ?', sid, Date.now())
+      .then((row) => cb(null, row ? JSON.parse(row.sess) : null), cb);
   }
 
-  set(sid, sess, cb) {
-    try {
-      this.setStmt.run(sid, JSON.stringify(sess), this.expiry(sess));
-      cb && cb(null);
-    } catch (err) { cb && cb(err); }
+  set(sid, sess, cb = () => {}) {
+    db.run(`INSERT INTO sessions (sid, sess, expires) VALUES (?, ?, ?)
+            ON CONFLICT(sid) DO UPDATE SET sess = excluded.sess, expires = excluded.expires`,
+    sid, JSON.stringify(sess), expiry(sess))
+      .then(() => {
+        // Occasionally clean out expired sessions (no timers: they don't run on serverless)
+        if (Math.random() < 0.02) db.run('DELETE FROM sessions WHERE expires <= ?', Date.now()).catch(() => {});
+        cb(null);
+      }, cb);
   }
 
-  touch(sid, sess, cb) {
-    try {
-      this.touchStmt.run(this.expiry(sess), sid);
-      cb && cb(null);
-    } catch (err) { cb && cb(err); }
+  touch(sid, sess, cb = () => {}) {
+    db.run('UPDATE sessions SET expires = ? WHERE sid = ?', expiry(sess), sid).then(() => cb(null), cb);
   }
 
-  destroy(sid, cb) {
-    try {
-      this.destroyStmt.run(sid);
-      cb && cb(null);
-    } catch (err) { cb && cb(err); }
-  }
-
-  prune() {
-    try { this.pruneStmt.run(Date.now()); } catch (err) { console.error('Session prune failed', err); }
+  destroy(sid, cb = () => {}) {
+    db.run('DELETE FROM sessions WHERE sid = ?', sid).then(() => cb(null), cb);
   }
 }
 
-module.exports = SqliteStore;
+module.exports = DbSessionStore;

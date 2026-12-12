@@ -12,7 +12,7 @@ function showTab(name) {
 
 // ---------- Dashboard ----------
 async function loadStats() {
-  const s = await api('/api/admin/stats');
+  const s = await api(`/api/admin/stats?tz=${new Date().getTimezoneOffset()}`);
   document.getElementById('kpi-revenue').textContent = money(s.revenue);
   document.getElementById('kpi-orders').textContent = s.orders;
   document.getElementById('kpi-items').textContent = s.itemsSold;

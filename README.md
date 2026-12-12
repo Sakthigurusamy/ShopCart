@@ -15,7 +15,7 @@ Then open:
 - Store: http://localhost:3000
 - Admin panel: http://localhost:3000/admin/login.html
 
-Requires Node.js 22.13 or newer (uses the built-in `node:sqlite` module, so nothing needs compiling).
+Requires Node.js 20 or newer.
 
 ## Demo accounts
 
@@ -41,8 +41,24 @@ Requires Node.js 22.13 or newer (uses the built-in `node:sqlite` module, so noth
 
 ## Data
 
-Everything (users, products, orders and logins) is stored in `data/shop.db` (SQLite).
-To reset to the starting data, stop the server, delete the `data` folder and start again.
+Everything (users, products, orders and logins) is stored in a SQLite database:
+- **Locally / on a normal server:** the file `data/shop.db`. To reset, stop the server, delete the `data` folder and start again.
+- **On Vercel:** a hosted [Turso](https://turso.tech) database (free plan), set with `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+
+## Deploying to Vercel
+
+Vercel doesn't keep files between requests, so the data lives in Turso instead of a local file.
+
+1. **Create the database (Turso, free).**
+   - Easiest: in your Vercel project go to **Storage → Create Database → Turso** (Marketplace). It adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project for you.
+   - Or: sign up at https://app.turso.tech, **Create Database**, then copy its URL (`libsql://…`) and create a token.
+2. **Import the project:** https://vercel.com/new → import the GitHub repository. Framework preset: **Other**. Leave build settings empty.
+3. **Environment variables** (Project → Settings → Environment Variables):
+   - `ADMIN_PASSWORD` = a strong password (**required**)
+   - `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (if not added automatically in step 1)
+4. **Deploy** (or **Redeploy** after adding variables). Tables and starter products are created on the first visit.
+
+Every push to `main` redeploys automatically. Admin login: `admin@shop.com` + your `ADMIN_PASSWORD`.
 
 ## Settings (environment variables)
 
@@ -51,13 +67,14 @@ To reset to the starting data, stop the server, delete the `data` folder and sta
 | `NODE_ENV` | Set to `production` on a public server | Makes the server refuse to start without `ADMIN_PASSWORD` |
 | `ADMIN_PASSWORD` | **Required in production** | Admin password. Re-applied on every start, so change it here and restart to change it |
 | `ADMIN_EMAIL` | Optional | Admin login email (default `admin@shop.com`) |
-| `DATA_DIR` | Required on most hosts | Folder for the database, e.g. `/data` on a persistent volume. Default `./data` |
-| `SESSION_SECRET` | Optional | Key for signing login cookies. If not set, one is generated once and saved in `DATA_DIR` |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Required on Vercel | Use a hosted Turso database instead of a local file |
+| `DATA_DIR` | Required on hosts with a volume (Railway, Render, VPS) | Folder for the database file, e.g. `/data`. Default `./data` |
+| `SESSION_SECRET` | Optional | Key for signing login cookies. If not set, one is generated once and saved in the database |
 | `PORT` | Set by the host | Port to listen on (default 3000) |
 
-## Deploying to a public server
+## Deploying to a normal server (Railway, Render, VPS)
 
-The database is a file, so **the host must keep `DATA_DIR` on persistent storage** — otherwise all data is lost on every restart or redeploy.
+Without Turso the database is a file, so **the host must keep `DATA_DIR` on persistent storage** — otherwise all data is lost on every restart or redeploy.
 
 ### Railway (simplest)
 1. Push this folder to a GitHub repository (the `.gitignore` already leaves out `node_modules` and `data`).

@@ -15,19 +15,19 @@ function startSession(req, user, res) {
   });
 }
 
-router.post('/register', (req, res) => {
+router.post('/register', async (req, res) => {
   const name = String(req.body.name || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   if (!name) return res.status(400).json({ error: 'Name is required' });
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email (any dummy email works)' });
   if (password.length < 4) return res.status(400).json({ error: 'Password must be at least 4 characters' });
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) {
+  if (await db.get('SELECT 1 FROM users WHERE email = ?', email)) {
     return res.status(409).json({ error: 'An account with this email already exists' });
   }
-  const info = db.prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)')
-    .run(name, email, bcrypt.hashSync(password, 10));
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  const info = await db.run('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
+    name, email, bcrypt.hashSync(password, 10));
+  const user = await db.get('SELECT * FROM users WHERE id = ?', info.lastInsertRowid);
   startSession(req, user, res);
 });
 
@@ -52,13 +52,13 @@ function recordFailure(ip) {
 }
 
 function login(requiredRole) {
-  return (req, res) => {
+  return async (req, res) => {
     if (tooManyFailures(req.ip)) {
       return res.status(429).json({ error: 'Too many failed attempts. Please try again in 15 minutes.' });
     }
     const email = String(req.body.email || '').trim().toLowerCase();
     const password = String(req.body.password || '');
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    const user = await db.get('SELECT * FROM users WHERE email = ?', email);
     if (!user || !bcrypt.compareSync(password, user.password_hash)) {
       recordFailure(req.ip);
       return res.status(401).json({ error: 'Invalid email or password' });

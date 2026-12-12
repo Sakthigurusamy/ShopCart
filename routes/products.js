@@ -5,7 +5,7 @@ const { requireAdmin } = require('../middleware/auth');
 // Public product routes
 const publicRouter = express.Router();
 
-publicRouter.get('/', (req, res) => {
+publicRouter.get('/', async (req, res) => {
   const search = String(req.query.search || '').trim();
   const category = String(req.query.category || '').trim();
   let sql = 'SELECT * FROM products WHERE active = 1';
@@ -19,13 +19,15 @@ publicRouter.get('/', (req, res) => {
     params.push(category);
   }
   sql += ' ORDER BY id DESC';
-  const products = db.prepare(sql).all(...params);
-  const categories = db.prepare('SELECT DISTINCT category FROM products WHERE active = 1 ORDER BY category').all().map((r) => r.category);
-  res.json({ products, categories });
+  const [products, cats] = await Promise.all([
+    db.all(sql, ...params),
+    db.all('SELECT DISTINCT category FROM products WHERE active = 1 ORDER BY category'),
+  ]);
+  res.json({ products, categories: cats.map((r) => r.category) });
 });
 
-publicRouter.get('/:id', (req, res) => {
-  const p = db.prepare('SELECT * FROM products WHERE id = ? AND active = 1').get(Number(req.params.id));
+publicRouter.get('/:id', async (req, res) => {
+  const p = await db.get('SELECT * FROM products WHERE id = ? AND active = 1', Number(req.params.id));
   if (!p) return res.status(404).json({ error: 'Product not found' });
   res.json({ product: p });
 });
@@ -50,41 +52,41 @@ function parseProduct(body) {
   return { product: p };
 }
 
-adminRouter.get('/', (req, res) => {
-  const products = db.prepare(`
+adminRouter.get('/', async (req, res) => {
+  const products = await db.all(`
     SELECT p.*, COALESCE(SUM(CASE WHEN o.status != 'Cancelled' THEN oi.qty END), 0) AS sold
     FROM products p
     LEFT JOIN order_items oi ON oi.product_id = p.id
     LEFT JOIN orders o ON o.id = oi.order_id
     WHERE p.active = 1
-    GROUP BY p.id ORDER BY p.id DESC`).all();
+    GROUP BY p.id ORDER BY p.id DESC`);
   res.json({ products });
 });
 
-adminRouter.post('/', (req, res) => {
+adminRouter.post('/', async (req, res) => {
   const { product: p, error } = parseProduct(req.body);
   if (error) return res.status(400).json({ error });
-  const info = db.prepare('INSERT INTO products (name, description, category, price, stock, image_url) VALUES (?, ?, ?, ?, ?, ?)')
-    .run(p.name, p.description, p.category, p.price, p.stock, p.image_url);
-  res.status(201).json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(info.lastInsertRowid) });
+  const info = await db.run('INSERT INTO products (name, description, category, price, stock, image_url) VALUES (?, ?, ?, ?, ?, ?)',
+    p.name, p.description, p.category, p.price, p.stock, p.image_url);
+  res.status(201).json({ product: await db.get('SELECT * FROM products WHERE id = ?', info.lastInsertRowid) });
 });
 
-adminRouter.put('/:id', (req, res) => {
+adminRouter.put('/:id', async (req, res) => {
   const id = Number(req.params.id);
   const { product: p, error } = parseProduct(req.body);
   if (error) return res.status(400).json({ error });
-  const info = db.prepare('UPDATE products SET name=?, description=?, category=?, price=?, stock=?, image_url=? WHERE id=? AND active=1')
-    .run(p.name, p.description, p.category, p.price, p.stock, p.image_url, id);
+  const info = await db.run('UPDATE products SET name=?, description=?, category=?, price=?, stock=?, image_url=? WHERE id=? AND active=1',
+    p.name, p.description, p.category, p.price, p.stock, p.image_url, id);
   if (info.changes === 0) return res.status(404).json({ error: 'Product not found' });
-  res.json({ product: db.prepare('SELECT * FROM products WHERE id = ?').get(id) });
+  res.json({ product: await db.get('SELECT * FROM products WHERE id = ?', id) });
 });
 
 // Soft delete so past orders still reference the product
-adminRouter.delete('/:id', (req, res) => {
+adminRouter.delete('/:id', async (req, res) => {
   const id = Number(req.params.id);
-  const info = db.prepare('UPDATE products SET active = 0 WHERE id = ? AND active = 1').run(id);
+  const info = await db.run('UPDATE products SET active = 0 WHERE id = ? AND active = 1', id);
   if (info.changes === 0) return res.status(404).json({ error: 'Product not found' });
-  db.prepare('DELETE FROM cart_items WHERE product_id = ?').run(id);
+  await db.run('DELETE FROM cart_items WHERE product_id = ?', id);
   res.json({ ok: true });
 });
 
