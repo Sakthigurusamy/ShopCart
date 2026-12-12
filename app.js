@@ -1,4 +1,5 @@
-// The Express app. Started by server.js locally, and by api/index.js on Vercel.
+// The Express app. Started by server.js locally; on Vercel this file is the entry point
+// (Vercel finds app.js automatically and serves public/ from its CDN).
 const path = require('path');
 const crypto = require('crypto');
 const express = require('express');

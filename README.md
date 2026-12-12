@@ -52,7 +52,7 @@ Vercel doesn't keep files between requests, so the data lives in Turso instead o
 1. **Create the database (Turso, free).**
    - Easiest: in your Vercel project go to **Storage → Create Database → Turso** (Marketplace). It adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to the project for you.
    - Or: sign up at https://app.turso.tech, **Create Database**, then copy its URL (`libsql://…`) and create a token.
-2. **Import the project:** https://vercel.com/new → import the GitHub repository. Framework preset: **Other**. Leave build settings empty.
+2. **Import the project:** https://vercel.com/new → import the GitHub repository. Vercel detects it as an **Express** app (entry point `app.js`, static pages from `public/`). Leave the build settings and output directory empty.
 3. **Environment variables** (Project → Settings → Environment Variables):
    - `ADMIN_PASSWORD` = a strong password (**required**)
    - `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` (if not added automatically in step 1)
